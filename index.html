@@ -251,7 +251,7 @@ function text(){
 }
 function render(){
  if(sent){document.getElementById("cidx").hidden=true;main.innerHTML=doneView();document.getElementById("nav").hidden=true;steps();progress();bindDone();return}
- main.innerHTML=V[page]();main.className=page===1?"p2":"";const ci=document.getElementById("cidx");ci.hidden=page!==1;if(page===1)ci.innerHTML=cidx();steps();progress();
+ document.getElementById("nav").hidden=false;main.innerHTML=V[page]();main.className=page===1?"p2":"";const ci=document.getElementById("cidx");ci.hidden=page!==1;if(page===1)ci.innerHTML=cidx();steps();progress();
  document.getElementById("back").style.visibility=page?"visible":"hidden";
  document.getElementById("next").textContent=page===3?"回答を完了する":"次へ";
 }
