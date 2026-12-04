@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二次面接アンケート・職務適性確認</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+/* VOICE: 丁寧・落ち着き。受験者を急かさない事務的で親切なトーン
+   IDEA: 紙の記入用紙を1ページずつめくるステップ式フォーム
+   PICTURE: フォーム自体（上部の4段ステッパーと進捗バー）
+   COLOUR and TYPE: 白地＋目に優しい深緑、淡い緑のゾーン。Noto Sans JP
+   LAYOUT: 1カラム最大720px、スマホは選択肢を縦積み */
+:root{color-scheme:light;
+--bg:light-dark(#fff,#0c1310);--card:light-dark(#fff,#131d18);--ink:light-dark(#18231d,#e6efe9);
+--sub:light-dark(#5a6b61,#9cb0a4);--line:light-dark(#dbe6df,#24342b);--zone:light-dark(#eaf4ee,#17271f);
+--ac:light-dark(#2f7d5a,#7fcfa3);--acink:light-dark(#fff,#0c1310);--err:light-dark(#c62828,#ff8a80);--ok:light-dark(#0b7a4b,#5fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--ac);color:var(--acink);padding:20px max(5vw,16px) 0}
+header h1{word-break:auto-phrase;margin:0 auto;max-width:720px;font-size:clamp(22px,4vw,30px);line-height:1.3;text-wrap:balance}
+header p{margin:4px auto 0;max-width:720px;font-size:14px;opacity:.85}
+.steps{display:flex;gap:4px;max-width:720px;margin:16px auto 0;list-style:none;padding:0}
+.steps li{flex:1;padding:10px 6px 12px;font-size:13px;text-align:center;border-radius:8px 8px 0 0;opacity:.7;cursor:pointer}
+.steps li b{display:block;font-size:16px}
+.steps li.on{background:var(--bg);color:var(--ink);opacity:1}
+.steps li.done{opacity:.95}
+.steps li.done b::after{content:" ✓"}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar div{max-width:720px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center;font-size:13px;color:var(--sub)}
+.meter{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ac);transition:width .3s}
+main{max-width:720px;margin:0 auto;padding:20px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);margin-bottom:16px}
+h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+h3{font-size:17px;line-height:1.5;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 4px;white-space:pre-line}
+.note{background:var(--zone);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:15px}
+.note dt{font-weight:700}.note dd{margin:0 0 8px}
+.req{color:var(--err);font-size:13px;margin-left:4px;white-space:nowrap}
+.opt{color:var(--sub);font-size:13px;margin-left:4px;white-space:nowrap}
+.q{scroll-margin-top:70px}.p2 .q{scroll-margin-top:120px}
+.q.miss{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
+.q .msg{display:none;color:var(--err);font-size:14px;margin-top:6px}.q.miss .msg{display:block}
+.num{color:var(--ac);font-weight:700;margin-right:6px}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.lik label{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 4px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-size:13px;line-height:1.35;cursor:pointer;background:var(--card)}
+.lik input{position:absolute;opacity:0;pointer-events:none}
+.lik label:hover{border-color:var(--ac)}
+.lik input:checked+span{font-weight:700}
+.lik label:has(input:checked){background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.lik label:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+.scale{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--ac);margin-top:10px}
+.scale+.lik{margin-top:4px}
+.cc{padding:0;overflow:hidden}
+.cc .cb{padding:clamp(18px,3vw,28px);padding-top:16px}
+.ill{position:relative;border-bottom:1px solid var(--line);background:var(--zone)}.ill img{display:block;width:100%;height:auto}
+.cbadge{position:absolute;top:clamp(8px,2vw,16px);left:clamp(8px,2vw,16px);z-index:1;background:var(--ac);color:var(--acink);font-weight:700;font-size:clamp(12px,1.8vw,16px);line-height:1;padding:.45em .8em;border-radius:99px;box-shadow:0 2px 6px rgb(0 0 0/.2);letter-spacing:.02em}
+.ill svg{display:block;width:100%;height:auto}.ill .v1{aspect-ratio:3/1}
+.ill .bg{fill:var(--zone)}.ill .fl{fill:light-dark(#d6e7dc,#1d3127)}
+.ill .ac{fill:var(--ac)}.ill .nv{fill:light-dark(#1f5a40,#3f8f68)}.ill .g2{fill:light-dark(#9fb3a7,#4d6457)}
+.ill .sk{fill:light-dark(#f3cfae,#d9ab86)}.ill .hr{fill:light-dark(#3a3f3c,#1a1f1c)}
+.ill .pp{fill:light-dark(#fff,#24332b)}.ill .st{stroke:light-dark(#b9cbbf,#3c5446);stroke-width:1.5}
+.ill .ln{fill:none;stroke:light-dark(#3a3f3c,#cfe0d6);stroke-width:2;stroke-linecap:round}
+.ill .ln2{fill:light-dark(#c9d8ce,#4a6053)}.ill .dk{fill:light-dark(#b98d5e,#7a5c3d)}.ill .dk2{fill:light-dark(#9c7449,#5e4630)}
+.ill .sc{fill:light-dark(#e8f3ec,#1a2b22)}.ill .wf{fill:#fff}.ill .wl{stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+.ill .arc{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linecap:round}.ill .arc2{fill:none;stroke:light-dark(#8aa196,#7b9486);stroke-width:2.5;stroke-linecap:round}
+.ill .am{fill:#f2b443}.ill .er{fill:light-dark(#d9534f,#e57373)}.ill .wn{fill:light-dark(#e8f3ec,#2e4438)}
+.ill .arw{stroke:var(--ac);stroke-width:3;stroke-dasharray:6 5}.ill .arwr{stroke:light-dark(#d9534f,#e57373);stroke-width:3;stroke-dasharray:6 5}
+.ill .lk{stroke:light-dark(#1f5a40,#3f8f68);stroke-width:7;stroke-linecap:round}.ill .g2b{fill:light-dark(#9fb3a7,#4d6457)}
+.ill .v1 text{font:700 13px "Noto Sans JP",sans-serif}.ill .tx{fill:var(--ink)}.ill .wt{fill:#fff}.ill .tg{fill:var(--sub);font-weight:500;font-size:12px}.ill .er2{fill:light-dark(#c62828,#ff8a80);font-weight:700}
+.cidx{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:720px;margin:0 auto;padding:0 16px 10px}
+.cidx a{display:grid;place-items:center;height:38px;border:1.5px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;background:var(--card)}
+.cidx a.ok{background:var(--ac);border-color:var(--ac);color:var(--acink)}
+.case{background:var(--zone);border-radius:8px;padding:12px 14px;margin:8px 0 10px;white-space:pre-line}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:99px;padding:0 10px;margin-bottom:6px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.cnt{text-align:right;font-size:12px;color:var(--sub);margin-top:2px}
+.hint{font-size:13px;color:var(--sub);margin:0 0 6px}.mtip{font-size:14px;margin:4px 0 12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--ac) 10%,#fff);border-left:4px solid var(--ac);color:var(--ink)}.mlab{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+.name{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.name label{font-size:13px;color:var(--sub)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;margin-top:8px}
+.chk input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--ac);flex:none}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.nav div{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.nav .saved{flex:1;font-size:12px;color:var(--sub)}
+button{font:inherit;font-size:16px;min-height:46px;padding:0 22px;border-radius:8px;border:1.5px solid var(--ac);background:var(--card);color:var(--ac);cursor:pointer;font-weight:700}
+button.pri{background:var(--ac);color:var(--acink)}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.rev h3{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.rev dl{margin:0;font-size:14px}.rev dt{color:var(--sub);margin-top:8px}.rev dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .empty{color:var(--err)}
+.link{border:0;background:none;padding:0;min-height:0;color:var(--ac);text-decoration:underline;font-weight:400;font-size:14px}
+.done{text-align:center;padding:40px 20px}
+.done .mark{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:38px}
+[hidden]{display:none!important}
+.lik small{font-size:1em;white-space:nowrap;line-height:1.35}
+@media(max-width:600px){.lik small{font-size:11px;letter-spacing:-.05em}}
+@media(max-width:340px){.lik small{font-size:10px}}
+@media(max-width:600px){
+ .steps li{font-size:11px;padding:8px 2px 10px}
+ .ill .v1 text{font-size:17px}.ill .v1 .tg{font-size:16px}
+ .cidx{gap:3px;padding:0 8px 8px}.cidx a{height:36px;font-size:12px}
+ .lik{gap:4px}
+ .lik label{min-height:50px;padding:4px 2px;font-size:13px}
+ button{padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>二次面接アンケート・職務適性確認</h1>
+ <p>株式会社OLDROOKIE 採用選考</p>
+ <ol class="steps" id="steps"></ol>
+</header>
+<div class="bar"><div><span id="pct">回答 0%</span><span class="meter"><i id="meter" style="width:0"></i></span><span id="left"></span></div><nav class="cidx" id="cidx" aria-label="ケース一覧" hidden></nav></div>
+<main id="main"></main>
+<div id="defs"></div>
+<nav class="nav" id="nav"><div>
+ <button id="back" type="button">戻る</button>
+ <span class="saved" id="saved">入力内容はこの端末に自動保存されます</span>
+ <button id="next" class="pri" type="button">次へ</button>
+</div></nav>
+<script>
+{
+const SHORT=["とても","やや","<small>どちらでも<br>ない</small>","あまり","全く"];
+const LIK=["非常に当てはまる","やや当てはまる","どちらでもない","あまり当てはまらない","まったく当てはまらない"];
+const S1=["分からないことがあれば、まず自分で調べる。","指示された業務以外にも、自分にできることを考えて行動する。","慣れている業務でも、確認作業を欠かさない。","自分のミスや失敗は、速やかに上司や関係者へ報告する。","細かい作業や繰り返しの作業を継続することが得意である。","複数の業務が重なると、何から取り組むべきか迷うことがある。","新しい知識や業務システムを学ぶことに抵抗がない。","業務の進捗状況を周囲に共有するようにしている。","作業の効率を上げる方法を日頃から考えている。","急な予定変更や追加業務にも柔軟に対応できる。","自分の業務に集中すると、周囲への配慮が不足することがある。","周囲からの指摘やアドバイスを、自分の成長につなげられる。","自分一人では判断できないことは、適切なタイミングで相談する。","苦手な業務は、できるだけ後回しにしてしまうことがある。","周囲のスタッフの業務状況にも関心を持つようにしている。","業務の期限を意識し、計画的に仕事を進めることができる。","一度教わった内容は、記録を残すなどして次に活かす。","忙しいときは、確認作業を省略してしまうことがある。","自分と異なる意見であっても、相手の考えを理解しようとする。","自分の担当業務について、最後まで責任を持って取り組む。"];
+const S2=[
+["業務の優先順位","本日中に完了しなければならない請求業務を行っている最中に、利用者のご家族から電話があり、さらに看護師からも急ぎの書類作成を依頼されました。","あなたはどのように状況を整理し、どのような順番で対応しますか？"],
+["自己解決能力","初めて担当する業務で、パソコンや業務システムの操作方法が分からなくなりました。\n周囲のスタッフは忙しく、すぐに質問できる状況ではありません。","あなたならどのように行動しますか？"],
+["ミスへの対応","自分が作成した請求書に誤りがあることに、利用者への送付後に気が付きました。\n現時点では、上司や他のスタッフはその誤りに気付いていません。","あなたならどのような手順で対応しますか？"],
+["指示のない時間","予定していた業務が早く終わり、退勤時間まで1時間程度の余裕があります。\n上司は外出しており、新たな業務の指示はありません。","あなたなら残りの時間をどのように使いますか？"],
+["業務改善","毎月、同じデータを複数のシステムに手入力する業務があり、多くの時間がかかっています。\n以前から続いている方法ですが、あなたは改善できるのではないかと感じています。","あなたならどのように考え、行動しますか？"],
+["他職種との連携","看護師から提出された書類に不備があり、修正が必要です。\nしかし、看護師は訪問業務で忙しく、すぐに対応できない状況です。書類の提出期限も近づいています。","あなたならどのように伝え、対応しますか？"],
+["個人情報管理","利用者の個人情報を含む書類を、誤って本来の送付先とは異なる事業所にメールで送信してしまいました。","あなたならどのような手順で対応しますか？"],
+["指導・注意への対応","自分では問題なく業務を行っているつもりでしたが、上司から作業方法や仕事の進め方について改善を求められました。\n自分としては納得できない部分もあります。","あなたならどのように受け止め、対応しますか？"],
+["ビジネスメール作成","利用者の訪問看護指示書の有効期限が近づいているため、医療機関へ新しい訪問看護指示書の発行を依頼する必要があります。","・医療機関に送信する依頼メールを、件名を含めて作成してください。\n・株式会社OLDROOKIE所属のスタッフとして架空の利用者名、医療機関名を用いて作成して下さい。"],
+["知識の習得","入職後、これまで経験したことのない医療保険や介護保険の請求業務を担当することになりました。\n指導担当者から基本的な説明は受けられますが、付きっきりで教えてもらえる環境ではありません。","あなたなら、どのように知識や業務を習得していきますか？"]];
+const S3=["あなたが仕事をするうえで最も大切にしていることは何ですか？また、その理由を教えてください。","あなたが考える「仕事ができる人」とは、どのような人ですか？","仕事をするうえでのご自身の強みと、今後改善したい課題を教えてください。","これまでに自ら工夫したことや、業務を改善した経験を教えてください。職務経験がない場合は、学校生活などでの経験でも構いません。","これまでの仕事や活動の中で、失敗や困難を経験したことについて、そのときの対応と学んだことを教えてください。","どのような上司や職場環境であれば、ご自身の能力を発揮しやすいと考えていますか？","職場で自分と異なる考え方を持つ人と一緒に働く際、どのようなことを意識しますか？","仕事において、自分から行動することと、上司の指示を受けて行動することについて、どのように考えていますか？","あなたは、訪問看護ステーションにおける医療事務の役割をどのように考えていますか？","__PHIL__","入社から1年後、どのような知識や能力を身につけ、どのような仕事を任せてもらえるようになりたいですか？"];
+const PHIL='<div class="case"><b>企業理念</b>　福祉に関わるすべての人を幸せにする。\n<b>経営理念</b>　生きたいように生きる。</div>株式会社OLDROOKIEでは、上記の理念を掲げています。これらの理念について、どのように感じましたか？<br>また、医療事務という立場から、理念の実現にどのように関わることができると考えますか？';
+/* CASEイラスト（共通パーツ） */
+const P=(x,y,c="ac",o={})=>`<g transform="translate(${x} ${y})${o.f?" scale(-1 1)":""}"><path class="${c}" d="M-23 62Q-23 22 0 22Q23 22 23 62Z"/><circle class="sk" r="15"/><path class="hr" d="M-15.5 1Q-16-17 0-17Q16-17 15.5 1Q10-9-15.5 1Z"/>${o.cap?'<rect class="pp" x="-11" y="-23" width="22" height="8" rx="2"/><path class="ac" d="M-1.5-22h3v6h-3zM-4-20.5h8v3h-8z"/>':""}${o.m==="?"?'<path class="ln" d="M-5 8q5-3 10 0"/>':o.m==="!"?'<ellipse class="hr" cy="8" rx="3" ry="4"/>':'<path class="ln" d="M-5 6q5 4 10 0"/>'}<circle class="hr" cx="-5" cy="0" r="1.8"/><circle class="hr" cx="5" cy="0" r="1.8"/></g>`;
+const DK=(x,y,w)=>`<rect class="dk" x="${x}" y="${y}" width="${w}" height="9" rx="2"/><rect class="dk2" x="${x+8}" y="${y+9}" width="6" height="${178-y}"/><rect class="dk2" x="${x+w-14}" y="${y+9}" width="6" height="${178-y}"/>`;
+const PC=(x,y,s="")=>`<g transform="translate(${x} ${y})"><rect class="dk2" x="22" y="40" width="12" height="10"/><rect class="dk2" x="14" y="48" width="28" height="4" rx="2"/><rect class="hr" width="56" height="42" rx="4"/><rect class="sc" x="4" y="4" width="48" height="31" rx="2"/>${s}</g>`;
+const LN=(x,y,n,w=22)=>Array.from({length:n},(_,i)=>`<rect class="ln2" x="${x}" y="${y+i*7}" width="${i===n-1?w*.6:w}" height="3" rx="1.5"/>`).join("");
+const DOC=(x,y,r=0,mk="")=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect class="pp st" width="34" height="44" rx="3"/>${LN(6,9,4)}${mk}</g>`;
+const BUB=(x,y,t,c="pp")=>{const w=t.length*17+26;return `<g transform="translate(${x} ${y})"><rect class="${c} st" x="${-w/2}" y="-15" width="${w}" height="30" rx="15"/><path class="${c}" d="M-6 14l6 9 6-9z"/><text class="tx${c==="pp"?"":" wt"}" text-anchor="middle" y="5">${t}</text></g>`};
+const TAG=(x,y,t,c="tg")=>`<text class="${c}" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+const PH=(x,y)=>`<g transform="translate(${x} ${y})"><circle class="ac" r="20"/><path class="wf" d="M-9-7q0-4 4-4l4 6-3 3q2 5 7 7l3-3 6 4q0 4-4 4q-17-1-17-17z"/><path class="arc" d="M14-22a14 14 0 0 1 9 9M18-28a21 21 0 0 1 12 13"/></g>`;
+const CLK=(x,y,r=22)=>`<g transform="translate(${x} ${y})"><circle class="pp st" r="${r}"/><path class="ln" d="M0 0V${-r*.62}M0 0L${r*.45} ${r*.2}"/><circle class="hr" r="2.5"/></g>`;
+const ENV=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect class="pp st" width="46" height="32" rx="3"/><path class="ln" d="M2 3l21 15 21-15"/></g>`;
+const BLD=(x,y,c="dk",cr)=>`<g transform="translate(${x} ${y})"><rect class="${c}" width="70" height="${178-y}" rx="3"/>${[0,1,2].map(r=>[0,1,2].map(k=>`<rect class="wn" x="${10+k*19}" y="${12+r*20}" width="12" height="11" rx="1"/>`).join("")).join("")}${cr?'<circle class="pp" cx="35" cy="-12" r="11"/><path class="er" d="M32-19h6v4h4v6h-4v4h-6v-4h-4v-6h4z"/>':""}</g>`;
+const BULB=(x,y)=>`<g transform="translate(${x} ${y})"><path class="am" d="M0-16a12 12 0 0 1 7 22v5h-14v-5A12 12 0 0 1 0-16z"/><rect class="hr" x="-6" y="12" width="12" height="4" rx="1"/><path class="arc2" d="M-20-10l-6-4M20-10l6-4M0-22v-7"/></g>`;
+const XM=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle class="er" r="11"/><path class="wl" d="M-4.5-4.5l9 9M4.5-4.5l-9 9"/></g>`;
+const BOOK=(x,y,c)=>`<rect class="${c}" x="${x}" y="${y}" width="58" height="12" rx="2"/><rect class="pp" x="${x+50}" y="${y+2}" width="6" height="8"/>`;
+const SCN=b=>`<svg class="v1" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice"><rect class="bg" width="600" height="200"/><rect class="fl" y="178" width="600" height="22"/>${b}</svg>`;
+const ARR=(x1,y1,x2,y2,c="arw")=>`<path class="${c}" d="M${x1} ${y1}L${x2} ${y2}" marker-end="url(#ah)"/>`;
+const DEFS=`<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ac)"/></marker></defs></svg>`;
+const ILL=[
+()=>`<img src="img/x-case01.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case02.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case03.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case04.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case05.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case06.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case07.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case08.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case09.jpg" alt="" width="1200" height="400" decoding="async">`,
+()=>`<img src="img/x-case10.jpg" alt="" width="1200" height="400" decoding="async">`,
+];
+const PAGES=["ページ1","ページ2","ページ3","ページ4"],PNAME=["職務適性","判断力","価値観","確認・完了"];
+const KEY="oldrookie-2nd-survey-v1";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let A={},page=0,sent=false;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");A=d.a||{};page=d.p||0;sent=!!d.sent}catch(e){}
+if(A.s2_8&&A.s2_8s===undefined&&A.s2_8b===undefined){const m=String(A.s2_8).match(/^件名：(.*)\n+本文：\n?([\s\S]*)$/);A.s2_8s=m?m[1]:"";A.s2_8b=m?m[2]:A.s2_8}
+const main=document.getElementById("main"),saved=document.getElementById("saved");
+let tmr;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({a:A,p:page,sent}));const t=new Date();saved.textContent="自動保存済み "+t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")}catch(e){saved.textContent="この端末では自動保存できません"}}
+/* 必須項目の定義 */
+const REQ=[["sei","mei",...S1.map((_,i)=>"s1_"+i)],S2.map((_,i)=>"s2_"+i),S3.map((_,i)=>"s3_"+i),["agreeA","agreeB"]];
+const ALL=[...REQ[0],...REQ[1],...S3.map((_,i)=>"s3_"+i)];
+const filled=k=>{const v=A[k];return v!==undefined&&v!==""&&v!==false};
+function progress(){
+ const n=ALL.filter(filled).length,p=Math.round(n/ALL.length*100);
+ document.getElementById("pct").textContent="回答 "+p+"%";
+ document.getElementById("meter").style.width=p+"%";
+ const r=REQ[page].filter(k=>!filled(k)).length;
+ document.getElementById("left").textContent=sent?"":(r?"このページの未回答 残り"+r+"件":"このページは回答済み");
+}
+function steps(){
+ document.getElementById("steps").innerHTML=PAGES.map((p,i)=>`<li class="${i===page?"on":""} ${REQ[i].every(filled)&&i<3?"done":""}" data-p="${i}"><b>${i+1}</b>${PNAME[i]}</li>`).join("");
+}
+const lik=(k,i,q)=>`<div class="card q" id="q-${k}"><h3><span class="num">${i+1}.</span>${q}</h3>
+<div class="scale"><span>← 当てはまる</span><span>当てはまらない →</span></div><div class="lik" role="radiogroup" aria-label="${i+1}">${LIK.map((l,v)=>`<label title="${l}"><input aria-label="${l}" type="radio" name="${k}" value="${5-v}" ${A[k]==5-v?"checked":""}><span>${SHORT[v]}</span></label>`).join("")}</div><div class="msg">選択してください</div></div>`;
+const ta=(k,rows,ph,req)=>`<textarea name="${k}" rows="${rows}" placeholder="${ph}">${esc(A[k])}</textarea><div class="cnt" data-c="${k}">${(A[k]||"").length}文字</div>${req?'<div class="msg">ご回答ください</div>':""}`;
+const mailUI=()=>`<label class="mlab" for="s2_8s">件名：</label><input type="text" id="s2_8s" name="s2_8s" value="${esc(A.s2_8s)}" autocomplete="off"><label class="mlab" for="s2_8b">本文：</label>${ta("s2_8b",10,"",1)}`;
+const MAILK=["s2_8s","s2_8b"];
+function mailSync(){A.s2_8=(A.s2_8s||"").trim()&&(A.s2_8b||"").trim()?`件名：${A.s2_8s}\n\n本文：\n${A.s2_8b}`:""}
+const V=[
+()=>`<div class="card"><h2>はじめに</h2>
+<p class="lead">このたびは、株式会社OLDROOKIEの採用選考にご参加いただき、誠にありがとうございます。
+本アンケートは、二次選考として、仕事に対する考え方や職務適性、業務上の判断力、問題解決能力などを確認することを目的としています。また、入職後の教育体制や業務分担を検討するための参考資料としても活用いたします。
+正解・不正解を求めるものではなく、ご自身の考えや行動を確認するための質問が中心となります。ご自身の経験や考えに基づき、率直にご回答ください。</p>
+<dl class="note"><dt>回答所要時間</dt><dd>40～60分程度（途中で閉じても、この端末に入力内容が保存されます）</dd>
+<dt>回答にあたっての注意事項</dt><dd>すべての質問にご回答ください。ご自身の言葉で、できる限り具体的にご回答ください。</dd>
+<dt>個人情報の取り扱い</dt><dd style="margin:0">ご回答いただいた情報は、採用選考および入職後の教育計画等に必要な範囲で適切に管理いたします。</dd></dl></div>
+<div class="card q" id="q-sei"><h3>氏名</h3><div class="name">
+<div><label for="sei">姓</label><input type="text" id="sei" name="sei" autocomplete="family-name" value="${esc(A.sei)}"></div>
+<div><label for="mei">名</label><input type="text" id="mei" name="mei" autocomplete="given-name" value="${esc(A.mei)}"></div></div><div class="msg">姓と名を入力してください</div></div>
+<div class="card"><h2>SECTION 01｜職務適性・行動特性</h2><p class="lead">普段のご自身の仕事に対する姿勢や行動に最も近いものを選択してください。理想的な行動や周囲から期待される行動ではなく、実際のご自身に基づいて率直にご回答ください。
+全20問・各質問につき1つ選択</p></div>
+${S1.map((q,i)=>lik("s1_"+i,i,q)).join("")}`,
+()=>`<div class="card"><h2>SECTION 02｜業務上の判断力・問題解決能力</h2><p class="lead">実際の業務において起こり得る場面について、ご自身の考えに基づいてご回答ください。
+全10問・自由記述（箇条書きでも構いません）</p></div>
+${S2.map((c,i)=>`<div class="card q cc" id="q-s2_${i}"><div class="ill"><span class="cbadge">CASE ${i+1}</span><div aria-hidden="true">${ILL[i]()}</div></div><div class="cb"><h3>${c[0]}</h3><div class="case">${c[1]}</div><p class="hint" style="color:var(--ink);font-weight:500;white-space:pre-line">${c[2]}</p>${i===8?mailUI():ta("s2_"+i,6,"",1)}</div></div>`).join("")}`,
+()=>`<div class="card"><h2>SECTION 03｜仕事に対する価値観・キャリア意識</h2><p class="lead">仕事に対する考え方や大切にしている価値観、今後の成長に対する意欲などを確認するための質問です。これまでの経験やご自身の考えに基づいて、具体的にご回答ください。
+職務経験がない場合は、学校生活やその他の活動における経験をもとにご回答いただいても構いません。
+全11問・自由記述</p></div>
+${S3.map((q,i)=>`<div class="card q" id="q-s3_${i}"><h3><span class="num">${i+1}.</span>${q==="__PHIL__"?"企業理念・経営理念について":q}</h3>${q==="__PHIL__"?`<div class="hint" style="color:var(--ink)">${PHIL}</div>`:""}${ta("s3_"+i,5,"",1)}</div>`).join("")}`,
+()=>`<div class="card"><h2>SECTION 04｜回答内容の確認および同意事項</h2><p class="lead">すべての質問へのご回答、お疲れさまでした。ご回答いただいた内容に誤りや記入漏れがないか、今一度ご確認ください。
+以下の確認事項および個人情報の取り扱いについてご確認・ご同意いただいたうえで、二次選考の回答を提出してください。</p></div>
+<div class="card rev">${review()}</div>
+<div class="card q" id="q-agreeA"><h3>A. 回答内容の確認</h3><label class="chk"><input type="checkbox" name="agreeA" ${A.agreeA?"checked":""}><span>上記の内容を確認しました。</span></label><div class="msg">チェックしてください</div></div>
+<div class="card q" id="q-agreeB"><h3>B. 個人情報の取り扱いへの同意</h3><p class="hint">ご回答いただいた情報は、採用選考および入職後の教育計画等に必要な範囲で適切に管理いたします。</p><label class="chk"><input type="checkbox" name="agreeB" ${A.agreeB?"checked":""}><span>上記の内容に同意します。</span></label><div class="msg">チェックしてください</div></div>`];
+function cidx(){return S2.map((c,i)=>`<a href="#q-s2_${i}" class="${filled("s2_"+i)?"ok":""}" data-j="${i}">${i+1}</a>`).join("")}
+function review(){
+ const v=(k)=>filled(k)?esc(A[k]):'<span class="empty">未回答</span>';
+ const sec=(t,p,rows)=>`<h3>${t} <button type="button" class="link" data-go="${p}">修正する</button></h3><dl>${rows}</dl>`;
+ return `<h3 style="border:0;margin:0;padding:0">回答内容の確認</h3>`
+ +sec("氏名・SECTION 01",0,`<dt>氏名</dt><dd>${filled("sei")||filled("mei")?esc((A.sei||"")+" "+(A.mei||"")):'<span class="empty">未回答</span>'}</dd>`+S1.map((q,i)=>`<dt>${i+1}. ${q}</dt><dd>${filled("s1_"+i)?LIK[5-A["s1_"+i]]:'<span class="empty">未回答</span>'}</dd>`).join(""))
+ +sec("SECTION 02",1,S2.map((c,i)=>`<dt>CASE ${String(i+1).padStart(2,"0")}｜${c[0]}</dt><dd>${v("s2_"+i)}</dd>`).join(""))
+ +sec("SECTION 03",2,S3.map((q,i)=>`<dt>${i+1}. ${q==="__PHIL__"?"企業理念・経営理念について":q}</dt><dd>${v("s3_"+i)}</dd>`).join(""));
+}
+function text(){
+ const L=["【二次面接アンケート・職務適性確認】","氏名："+(A.sei||"")+" "+(A.mei||""),"","■SECTION 01｜職務適性・行動特性"];
+ S1.forEach((q,i)=>L.push(`${i+1}. ${q}\n　→ ${LIK[5-A["s1_"+i]]||"未回答"}`));
+ L.push("","■SECTION 02｜業務上の判断力・問題解決能力");
+ S2.forEach((c,i)=>L.push(`CASE ${String(i+1).padStart(2,"0")}｜${c[0]}\n${A["s2_"+i]||"未回答"}\n`));
+ L.push("■SECTION 03｜仕事に対する価値観・キャリア意識");
+ S3.forEach((q,i)=>L.push(`${i+1}. ${q==="__PHIL__"?"企業理念・経営理念について":q}\n${A["s3_"+i]||"未回答"}\n`));
+ return L.join("\n");
+}
+function render(){
+ if(sent){document.getElementById("cidx").hidden=true;main.innerHTML=doneView();document.getElementById("nav").hidden=true;steps();progress();bindDone();return}
+ main.innerHTML=V[page]();main.className=page===1?"p2":"";const ci=document.getElementById("cidx");ci.hidden=page!==1;if(page===1)ci.innerHTML=cidx();steps();progress();
+ document.getElementById("back").style.visibility=page?"visible":"hidden";
+ document.getElementById("next").textContent=page===3?"回答を完了する":"次へ";
+}
+function doneView(){return `<div class="card done"><div class="mark">✓</div><h2>ご回答ありがとうございました</h2><p class="lead" id="dmsg">回答を受け付けています…</p>
+<button type="button" id="copy" class="pri">回答内容をコピー</button>
+<p style="margin-top:12px"><button type="button" id="dl">テキストファイルで保存</button></p>
+<p class="hint" style="margin-top:16px">回答はこの端末（ブラウザ）内にのみ保存され、インターネット上には送信されません。共用端末の場合は送信後に下のボタンで消去してください。</p>
+<p><button type="button" class="link" id="wipe">この端末から回答を消去</button></p>
+<p style="margin-top:24px"><button type="button" class="link" id="again">入力画面に戻る</button></p></div>`}
+function bindDone(){
+ const m=document.getElementById("dmsg");
+ m.textContent="最後に、下の「回答内容をコピー」を押し、このフォームが届いたLINEのトーク画面に貼り付けて送信してください。送信をもって回答完了となります。";
+ document.getElementById("copy").onclick=async e=>{try{await navigator.clipboard.writeText(text());e.target.textContent="コピーしました"}catch(_){e.target.textContent="下の枠内を長押ししてコピーしてください";const x=document.createElement("textarea");x.readOnly=true;x.rows=8;x.value=text();e.target.after(x);x.focus();x.select()}};
+ document.getElementById("dl").onclick=()=>{const b=new Blob([text()],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="second-interview-answers.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ let w=0;document.getElementById("wipe").onclick=e=>{if(!w++){e.target.textContent="もう一度押すと消去します（元に戻せません）";return}wiped=true;try{localStorage.removeItem(KEY)}catch(_){}location.reload()};
+ document.getElementById("again").onclick=()=>{sent=false;page=3;save();render()};
+}
+function check(){
+ const miss=REQ[page].filter(k=>!filled(k));
+ document.querySelectorAll(".q.miss").forEach(e=>e.classList.remove("miss"));
+ miss.forEach(k=>document.getElementById("q-"+(k==="mei"?"sei":k))?.classList.add("miss"));
+ if(miss.length){const f=document.getElementById("q-"+(miss[0]==="mei"?"sei":miss[0]));f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});f.querySelector("input,textarea")?.focus({preventScroll:true})}
+ return !miss.length;
+}
+function go(p){page=p;save();render();window.scrollTo(0,0)}
+main.addEventListener("input",e=>{
+ const t=e.target,k=t.name;if(!k)return;
+ A[k]=t.type==="checkbox"?t.checked:t.type==="radio"?+t.value:t.value;
+ if(t.tagName==="TEXTAREA"){const c=main.querySelector(`[data-c="${k}"]`);if(c)c.textContent=t.value.length+"文字"}
+ const q=MAILK.includes(k)?(mailSync(),"s2_8"):k;
+ if(filled(q))document.getElementById("q-"+(q==="mei"?"sei":q))?.classList.remove("miss");
+ clearTimeout(tmr);tmr=setTimeout(save,400);progress();steps();const ci=document.getElementById("cidx");if(ci&&k.startsWith("s2_"))ci.innerHTML=cidx();
+ if(t.type==="radio"){const q=t.closest(".q"),n=q?.nextElementSibling;if(n&&n.classList.contains("q")&&!n.querySelector("input:checked")&&n.querySelector(".lik"))setTimeout(()=>n.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"}),150)}
+});
+main.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(+g.dataset.go)});
+document.getElementById("steps").addEventListener("click",e=>{const li=e.target.closest("li");if(!li||sent)return;const p=+li.dataset.p;if(p>page&&!check())return;go(p)});
+document.getElementById("back").onclick=()=>page&&go(page-1);
+document.getElementById("next").onclick=()=>{
+ if(!check())return;
+ if(page<3)return go(page+1);
+ const firstMiss=[0,1,2].find(p=>!REQ[p].every(filled));
+ if(firstMiss!==undefined){go(firstMiss);setTimeout(check,50);return}
+ const b=document.getElementById("next");A.submittedAt=new Date().toLocaleString("ja-JP");sent=true;save();render();window.scrollTo(0,0);
+};
+let wiped=false;addEventListener("beforeunload",()=>wiped||save());
+document.getElementById("defs").innerHTML=DEFS;
+document.getElementById("cidx").addEventListener("click",e=>{const j=e.target.closest("[data-j]");if(!j)return;e.preventDefault();document.getElementById("q-s2_"+j.dataset.j).scrollIntoView({behavior:"smooth",block:"start"})});
+render();
+}
+</script>
+</body>
+</html>
