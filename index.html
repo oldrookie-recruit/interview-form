@@ -117,6 +117,7 @@ header .rejob{display:inline-flex;align-items:center;min-height:32px;margin:8px 
 header .rejob:hover{background:color-mix(in srgb,var(--acink) 15%,transparent)}
 .adm{margin:24px 0 0;text-align:center}.apw{margin:12px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:360px}.apw input{flex:1;min-width:160px;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:inherit}.apw .err{flex-basis:100%;color:#c0392b;font-size:13px;margin:0}
 .bk{margin:0 0 8px}.bk.warn{color:var(--err)}
+.dnav{margin:0 0 8px}.dnav.dfoot{margin:8px 0 24px;text-align:center}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.atool{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.atool.acts{padding:6px 12px;border-radius:8px;background:var(--zone)}.atool .tbtn{border:0;background:none;padding:6px 0;min-height:40px;color:var(--ac);font-weight:700;font-size:14px;width:auto}.atool .tbtn.del{color:var(--err)}.acount{font-size:14px;color:var(--sub)}.alist .nm{flex:1}.alist .ck{width:22px;height:22px;flex:none;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center}.alist button[aria-pressed=true] .ck{background:var(--ac);border-color:var(--ac)}.alist button[aria-pressed=true] .ck::after{content:"";width:6px;height:11px;border:solid var(--acink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}.amsg{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:var(--zone);color:var(--ink);font-size:14px;font-weight:500}.amsg.bad{background:transparent;border:1px solid var(--err);color:var(--err)}.abtns button.danger{background:#c0392b;border-color:#c0392b;color:#fff}.abtns button:disabled{opacity:.45;cursor:default}
 .tabs button{min-height:40px;padding:0 14px;font-size:14px}
 .tabs button[aria-pressed=true]{background:var(--ac);color:var(--acink)}
@@ -403,7 +404,7 @@ function adminView(){
   if(ASELM&&n)tool+=`<div class="atool acts"><button type="button" class="tbtn" id="aexport">TSVで書き出す</button><button type="button" class="tbtn" id="acopy">コピー</button><button type="button" class="tbtn del" id="adel">${ADEL?`本当に削除する（${n}件）`:"削除"}</button></div>${ADEL?`<p class="hint" style="color:var(--err)">選んだ${n}件をこの端末から消します。元に戻せないので、先に書き出してください。</p>`:""}`;
  }
  const det=!ASELM&&ASEL!=null&&rows[ASEL]?detail(rows[ASEL]):"";
- return `<div class="card">${tabs}<h2 style="margin:0 0 4px">${J.name}の回答一覧</h2><p class="hint" style="margin:0 0 10px">ここに出るのは、この端末で送信された回答だけです。</p>${AMSG?`<p class="amsg ${AMSGT===ABADMSG?"bad":""}" role="status">${esc(AMSG)}</p>`:""}${bkLine()}<div class="atool"><button type="button" class="tbtn" id="abackup">すべての回答の控えを保存</button><button type="button" class="tbtn" id="aimport">回答ファイルを読み込む</button><input type="file" id="afile" accept=".json,application/json" multiple hidden></div>${tool}${body}</div>${det}`;
+ return `<div class="card">${tabs}<h2 style="margin:0 0 4px">${J.name}の回答一覧</h2><p class="hint" style="margin:0 0 10px">ここに出るのは、この端末で送信された回答だけです。</p>${AMSG?`<p class="amsg ${AMSGT===ABADMSG?"bad":""}" role="status">${esc(AMSG)}</p>`:""}${bkLine()}<div class="atool"><button type="button" class="tbtn" id="abackup">すべての回答の控えを保存</button><button type="button" class="tbtn" id="aimport">回答ファイルを読み込む</button><input type="file" id="afile" accept=".json,application/json" multiple hidden></div>${tool}${body}</div>${det||`<p class="dnav dfoot"><button type="button" class="link" id="dpick">職種選択に戻る</button></p>`}`;
 }
 function detail(r){
  const J=JOBS[AJ],avg=stats(AJ),many=(AROWS[AJ]||[]).length>1;
@@ -413,11 +414,12 @@ function detail(r){
   return `<div class="crow"><div class="ql"><span class="num">${i+1}.</span>${esc(q)}${REV.includes(i)?'<span class="rv">逆転項目</span>':""}<span class="ans">回答：${raw?LIK[5-raw]:"未回答"}</span></div>
   <div class="track" role="img" aria-label="${i+1}番 ${s??"未回答"}点${many&&ap!=null?"、全体平均"+avg[i].toFixed(1)+"点":""}"><i class="${s&&s<=2?"lo":""}" style="width:${pct}%"></i>${many&&ap!=null?`<em style="left:${ap}%"></em>`:""}<span>${s??"-"}</span></div></div>`}).join("");
  const txt=`<details><summary>記述回答を見る（SECTION 02・03）</summary><dl class="txt">${J.S2.map((c,i)=>`<dt>CASE ${String(i+1).padStart(2,"0")}｜${esc(c[0])}</dt><dd>${esc(r["s2_"+i]||"未回答")}</dd>`).join("")}${J.S3.map((q,i)=>`<dt>3-${i+1}. ${q==="__PHIL__"?"企業理念・経営理念について":esc(q)}</dt><dd>${esc(r["s3_"+i]||"未回答")}</dd>`).join("")}</dl></details>`;
- return `<div class="card"><h2>${esc((r.sei||"")+" "+(r.mei||""))} さん｜SECTION 01</h2>
+ return `<div class="card"><p class="dnav"><button type="button" class="link" id="dback">← 一覧に戻る</button></p><h2>${esc((r.sei||"")+" "+(r.mei||""))} さん｜SECTION 01</h2>
  <div class="sum"><span>平均 <b>${mean!=null?mean.toFixed(1):"-"}</b> / 5</span><span class="hint" style="margin:0">5に近いほど、望ましい行動に当てはまる回答です。逆転項目は点数を反転しています。</span></div>
  <div class="chart">${rowsH}</div>
  <div class="legend"><span><i></i>この応募者の点数</span><span><i class="lo"></i>2点以下</span>${many?'<span><i class="av"></i>同じ職種の全体平均</span>':""}</div></div>
- <div class="card">${txt}</div>`;
+ <div class="card">${txt}</div>
+ <p class="dnav dfoot"><button type="button" class="link" id="dback2">← 一覧に戻る</button>　<button type="button" class="link" id="dpick">職種選択に戻る</button></p>`;
 }
 function loadAdmin(j){
  ASEL=null;ADEL=false;
@@ -477,6 +479,8 @@ main.addEventListener("click",e=>{
  if(ar){const r=rows[+ar.dataset.ar];if(!r)return;
   if(ASELM){ASET.has(r.id)?ASET.delete(r.id):ASET.add(r.id);ADEL=false;AMSG="";render();return}
   ASEL=+ar.dataset.ar;render();document.querySelector(".chart")?.closest(".card").scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(id==="dback"||id==="dback2"){ASEL=null;render();window.scrollTo(0,0);return}
+ if(id==="dpick"){toPick();return}
  if(id==="asel"){ASELM=true;ASET.clear();ASEL=null;ADEL=false;AMSG="";render();return}
  if(id==="aall"){if(ASELM&&ASET.size===rows.length)ASET.clear();else{ASELM=true;ASEL=null;rows.forEach(r=>ASET.add(r.id))}ADEL=false;AMSG="";render();return}
  if(id==="acancel"){ASELM=false;ASET.clear();ADEL=false;AMSG="";render();return}
