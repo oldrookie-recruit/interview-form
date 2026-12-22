@@ -283,7 +283,7 @@ function render(){
  if(VIEW==="admin"){document.body.classList.add("pick");HEAD.textContent="回答確認（面接官用）";document.getElementById("rejob").hidden=false;document.getElementById("cidx").hidden=true;main.className="";main.innerHTML=adminView();return}
  if(!JOB){document.getElementById("cidx").hidden=true;main.className="";main.innerHTML=pickView();const ta=document.getElementById("toadmin");if(ta)ta.onclick=()=>{if(AOK)return openAdmin("jimu");const f=document.getElementById("apw");f.hidden=false;document.getElementById("apin").focus()};const af=document.getElementById("apw");if(af)af.onsubmit=async e=>{e.preventDefault();const i=document.getElementById("apin");if(await pwOk(i.value)){AOK=true;try{sessionStorage.setItem("oldrookie-adm","1")}catch(_){}openAdmin("jimu")}else{document.getElementById("aerr").hidden=false;i.value="";i.focus()}};return}
  if(sent){document.getElementById("cidx").hidden=true;main.innerHTML=doneView();document.getElementById("nav").hidden=true;steps();progress();bindDone();return}
- document.getElementById("nav").hidden=false;main.innerHTML=V[page]();main.className=page===1?"p2":"";const ci=document.getElementById("cidx");ci.hidden=page!==1;if(page===1)ci.innerHTML=cidx();steps();progress();
+ document.getElementById("nav").hidden=false;document.getElementById("next").disabled=false;main.innerHTML=V[page]();main.className=page===1?"p2":"";const ci=document.getElementById("cidx");ci.hidden=page!==1;if(page===1)ci.innerHTML=cidx();steps();progress();
  const bk=document.getElementById("back");bk.style.visibility="visible";bk.textContent=page?"戻る":"職種選択へ";
  document.getElementById("next").textContent=page===3?"回答を完了する":"次へ";
 }
