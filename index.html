@@ -288,6 +288,7 @@ function render(){
  document.getElementById("next").textContent=page===3?"回答を完了する":"次へ";
 }
 function doneView(){return `<div class="card done"><div class="mark">✓</div><h2>ご回答ありがとうございました</h2><p class="lead" id="dmsg">回答を受け付けています…</p>
+<p class="hint" id="fhint" style="margin-top:12px">回答ファイルをこの端末のダウンロード先に保存しました。確認が出た場合は「ダウンロード」を押してください。<br><button type="button" class="link" id="refile">回答ファイルをもう一度保存する</button></p>
 <p class="hint" id="chint" style="margin-top:16px">控えが必要な場合は、下のボタンで回答内容をコピーできます。</p><button type="button" id="copy">回答内容をコピー</button>
 <p style="margin-top:24px"><button type="button" class="link" id="again">入力画面に戻る</button>　<button type="button" class="link" id="topick">職種選択に戻る</button></p></div>`}
 function bindDone(){
@@ -295,6 +296,7 @@ function bindDone(){
  if(!A._stored)document.getElementById("chint").hidden=true;
  m.textContent=A._stored?"回答を受け付けました。面接当日はよろしくお願いいたします。":"最後に、下の「回答内容をコピー」を押し、このフォームが届いたLINEのトーク画面に貼り付けて送信してください。送信をもって回答完了となります。";
  document.getElementById("copy").onclick=async e=>{try{await navigator.clipboard.writeText(text());e.target.textContent="コピーしました"}catch(_){e.target.textContent="下の枠内を長押ししてコピーしてください";const x=document.createElement("textarea");x.readOnly=true;x.rows=8;x.value=text();e.target.after(x);x.focus();x.select()}};
+ const rf=document.getElementById("refile");document.getElementById("fhint").hidden=!A._rec;if(rf)rf.onclick=()=>{if(A._rec)saveFile(A._rec)};
  document.getElementById("again").onclick=()=>{sent=false;page=3;save();render()};
  document.getElementById("topick").onclick=toPick;
 }
@@ -324,17 +326,26 @@ document.getElementById("next").onclick=async()=>{
  if(page<3)return go(page+1);
  const firstMiss=[0,1,2].find(p=>!REQ[p].every(filled));
  if(firstMiss!==undefined){go(firstMiss);setTimeout(check,50);return}
- const b=document.getElementById("next");b.disabled=true;b.textContent="送信中…";
- A._stored=await store();A.submittedAt=new Date().toLocaleString("ja-JP");sent=true;save();render();window.scrollTo(0,0);
+ const b=document.getElementById("next");b.disabled=true;b.textContent="保存中…";
+ const rec=makeRec();A._file=saveFile(rec);
+ A._stored=await store(rec);A.submittedAt=new Date().toLocaleString("ja-JP");sent=true;save();render();window.scrollTo(0,0);
 };
 const RKEY="oldrookie-2nd-survey-records-v1";
 function loadRecs(){try{const v=JSON.parse(localStorage.getItem(RKEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 function saveRecs(a){localStorage.setItem(RKEY,JSON.stringify(a))}
-async function store(){
+function makeRec(){
+ const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),col:JOB.col,job:JOB.name,sei:A.sei,mei:A.mei,submittedAt:new Date().toISOString()};
+ S1.forEach((_,i)=>rec["s1_"+i]=A["s1_"+i]);S2.forEach((_,i)=>rec["s2_"+i]=A["s2_"+i]||"");S3.forEach((_,i)=>rec["s3_"+i]=A["s3_"+i]||"");
+ rec.agreeA=!!A.agreeA;rec.agreeB=!!A.agreeB;return rec;
+}
+/* 回答ファイル：完了のたびに端末のダウンロード先へ1人1ファイル保存（ブラウザの保存が消えても残る控え） */
+const FTAG="oldrookie-2nd-survey";
+function stamp(t){const d=new Date(t),z=n=>String(n).padStart(2,"0");return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+z(d.getHours())+z(d.getMinutes())}
+function fileName(rec){return ("二次面接_"+rec.job+"_"+(rec.sei||"")+(rec.mei||"")+"_"+stamp(rec.submittedAt)+".json").replace(/[\\/:*?"<>|\s]+/g,"")}
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function saveFile(rec){try{download(fileName(rec),new Blob([JSON.stringify({app:FTAG,v:1,rec},null,1)],{type:"application/json"}));A._rec=rec;return true}catch(e){return false}}
+async function store(rec){
  try{
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),col:JOB.col,job:JOB.name,sei:A.sei,mei:A.mei,submittedAt:new Date().toISOString()};
-  S1.forEach((_,i)=>rec["s1_"+i]=A["s1_"+i]);S2.forEach((_,i)=>rec["s2_"+i]=A["s2_"+i]||"");S3.forEach((_,i)=>rec["s3_"+i]=A["s3_"+i]||"");
-  rec.agreeA=!!A.agreeA;rec.agreeB=!!A.agreeB;
   const all=loadRecs();all.push(rec);saveRecs(all);
   return loadRecs().some(r=>r.id===rec.id);
  }catch(e){return false}
@@ -367,7 +378,7 @@ function adminView(){
   if(ASELM&&n)tool+=`<div class="atool acts"><button type="button" class="tbtn" id="aexport">TSVで書き出す</button><button type="button" class="tbtn" id="acopy">コピー</button><button type="button" class="tbtn del" id="adel">${ADEL?`本当に削除する（${n}件）`:"削除"}</button></div>${ADEL?`<p class="hint" style="color:var(--err)">選んだ${n}件をこの端末から消します。元に戻せないので、先に書き出してください。</p>`:""}`;
  }
  const det=!ASELM&&ASEL!=null&&rows[ASEL]?detail(rows[ASEL]):"";
- return `<div class="card">${tabs}<h2 style="margin:0 0 4px">${J.name}の回答一覧</h2><p class="hint" style="margin:0 0 10px">ここに出るのは、この端末で送信された回答だけです。</p>${AMSG?`<p class="amsg ${AMSGT===ABADMSG?"bad":""}" role="status">${esc(AMSG)}</p>`:""}${tool}${body}</div>${det}`;
+ return `<div class="card">${tabs}<h2 style="margin:0 0 4px">${J.name}の回答一覧</h2><p class="hint" style="margin:0 0 10px">ここに出るのは、この端末で送信された回答だけです。</p>${AMSG?`<p class="amsg ${AMSGT===ABADMSG?"bad":""}" role="status">${esc(AMSG)}</p>`:""}<div class="atool"><button type="button" class="tbtn" id="aimport">回答ファイルを読み込む</button><input type="file" id="afile" accept=".json,application/json" multiple hidden></div>${tool}${body}</div>${det}`;
 }
 function detail(r){
  const J=JOBS[AJ],avg=stats(AJ),many=(AROWS[AJ]||[]).length>1;
@@ -402,7 +413,9 @@ function setMsg(t,k){AMSG=t;AMSGT=k||AOKMSG;render()}
 function exportTSV(j){
  const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
  const sel=selRows(),name="二次面接_"+JOBS[j].name+"_"+ymd+"_"+sel.length+"件_タブ区切り.txt",data=makeTSV(j,sel);
- if(!DL){try{const fn=name.replace(/_タブ区切り\.txt$/,".tsv"),u=URL.createObjectURL(new Blob([data],{type:"text/tab-separated-values;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setMsg("「"+fn+"」を書き出しました。ダウンロードフォルダを確認してください。")}catch(_){setMsg("書き出せませんでした。「コピー」を使ってください。",ABADMSG)}return}
+ if(!DL){const fn=name.replace(/_タブ区切り\.txt$/,".tsv");
+  try{const file=new File([data],fn,{type:"text/tab-separated-values"});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).then(()=>setMsg("「"+fn+"」を保存しました。"),er=>setMsg(er&&er.name==="AbortError"?"保存をキャンセルしました。":"保存できませんでした。もう一度お試しください。",ABADMSG));return}}catch(_){}
+  try{const u=URL.createObjectURL(new Blob([data],{type:"text/tab-separated-values;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setMsg("「"+fn+"」を書き出しました。ダウンロードフォルダを確認してください。")}catch(_){setMsg("書き出せませんでした。「コピー」を使ってください。",ABADMSG)}return}
  AMSG="保存の確認画面を開いています…";AMSGT=AOKMSG;render();
  DL.save({filename:name,data}).then(()=>setMsg("「"+name+"」を保存しました。Excelで開くときは「タブ区切り」を選んでください。"))
  .catch(e=>{const c=e&&e.code;
@@ -414,6 +427,19 @@ function copyTSV(j){
  const sel=selRows(),t=makeTSV(j,sel).replace(/^\ufeff/,"");
  try{navigator.clipboard.writeText(t).then(()=>setMsg(sel.length+"件をコピーしました。Excelやスプレッドシートに貼り付けると表になります。"),()=>setMsg("コピーできませんでした。もう一度押してください。",ABADMSG))}catch(_){setMsg("コピーできませんでした。もう一度押してください。",ABADMSG)}
 }
+main.addEventListener("change",async e=>{
+ if(VIEW!=="admin"||e.target.id!=="afile")return;
+ const files=[...e.target.files];let add=0,dup=0,bad=0;const all=loadRecs(),ids=new Set(all.map(r=>r.id));
+ const cols=new Set(Object.values(JOBS).map(j=>j.col));
+ for(const f of files){try{const o=JSON.parse(await f.text()),r=o&&o.app===FTAG&&o.rec;
+  if(!r||typeof r.id!=="string"||!cols.has(r.col)){bad++;continue}
+  const c={id:r.id,col:r.col,job:String(r.job||""),sei:String(r.sei||""),mei:String(r.mei||""),submittedAt:String(r.submittedAt||""),agreeA:!!r.agreeA,agreeB:!!r.agreeB};
+  for(let i=0;i<40;i++){const v=r["s1_"+i];if(Number.isInteger(v)&&v>=1&&v<=5)c["s1_"+i]=v}
+  for(let i=0;i<40;i++){if(typeof r["s2_"+i]==="string")c["s2_"+i]=r["s2_"+i];if(typeof r["s3_"+i]==="string")c["s3_"+i]=r["s3_"+i]}
+  if(ids.has(c.id)){dup++;continue}ids.add(c.id);all.push(c);add++}catch(_){bad++}}
+ try{saveRecs(all);AMSG=add+"件を読み込みました。"+(dup?dup+"件はすでに入っていました。":"")+(bad?bad+"件は読み込めないファイルでした。":"");AMSGT=bad&&!add?ABADMSG:AOKMSG}catch(_){AMSG="読み込めませんでした。";AMSGT=ABADMSG}
+ e.target.value="";ASELM=false;ASET.clear();loadAdmin(AJ);
+});
 function openAdmin(j){if(!AOK)return;AMSG="";ASELM=false;ASET.clear();save();JOB=null;VIEW="admin";AJ=j;loadAdmin(j);window.scrollTo(0,0)}
 main.addEventListener("click",e=>{
  if(VIEW!=="admin")return;
@@ -426,6 +452,7 @@ main.addEventListener("click",e=>{
  if(id==="asel"){ASELM=true;ASET.clear();ASEL=null;ADEL=false;AMSG="";render();return}
  if(id==="aall"){if(ASELM&&ASET.size===rows.length)ASET.clear();else{ASELM=true;ASEL=null;rows.forEach(r=>ASET.add(r.id))}ADEL=false;AMSG="";render();return}
  if(id==="acancel"){ASELM=false;ASET.clear();ADEL=false;AMSG="";render();return}
+ if(id==="aimport"){document.getElementById("afile").click();return}
  if(id==="aexport"){exportTSV(AJ);return}
  if(id==="acopy"){copyTSV(AJ);return}
  if(id==="adel"){if(!ADEL){ADEL=true;render();return}const n=ASET.size;const keep=loadRecs().filter(r=>!ASET.has(r.id));try{saveRecs(keep);AMSG=n+"件をこの端末から削除しました。";AMSGT=AOKMSG;ASELM=false;ASET.clear()}catch(_){AMSG="削除できませんでした。";AMSGT=ABADMSG}loadAdmin(AJ);return}
